@@ -7,7 +7,7 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 UPLOAD_DIR = Path("data/uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-ALLOWED_EXTENSIONS = {".txt", ".pdf", ".md"}
+ALLOWED_EXTENSIONS = {".txt"}
 
 
 @router.post("/upload")
