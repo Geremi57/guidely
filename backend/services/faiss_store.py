@@ -13,6 +13,10 @@ class FaissStore:
         self.index.add(vector)
         self.metadata.append(metadata)
 
+    def clear(self):
+        self.index = faiss.IndexFlatL2(self.dimension)
+        self.metadata = []
+
     def search(self, embedding, k=3):
         vector = np.array([embedding], dtype="float32")
 

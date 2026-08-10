@@ -2,15 +2,16 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
-from services.faiss_store import FaissStore
+# from services.faiss_store import FaissStore
 from services.indexer import index_document
+from services.index_store import store
 
 router = APIRouter()
 
 DATA_DIR = Path("data/sample-docs")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-store = FaissStore()
+# store = FaissStore()
 
 
 @router.post("/documents/upload")
@@ -47,9 +48,11 @@ async def upload_document(file: UploadFile = File(...)):
 
 @router.post("/documents/reindex")
 def reindex_documents():
-    global store
+    # global store
 
-    store = FaissStore()
+    # store = FaissStore()
+
+    store.clear()
 
     indexed_files = 0
     total_chunks = 0

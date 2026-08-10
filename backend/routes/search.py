@@ -7,29 +7,30 @@ from services.faiss_store import FaissStore
 from services.indexer import index_document
 from services.retriever import retrieve
 from services.llm import generate_answer
+from services.index_store import store
 
 router = APIRouter()
 
-store = FaissStore()
-indexed = False
+# store = FaissStore()
+# indexed = False
 
 
 class SearchRequest(BaseModel):
     query: str
 
 
-def ensure_index():
-    global indexed
+# def ensure_index():
+#     global indexed
 
-    if indexed:
-        return
+#     if indexed:
+#         return
 
-    docs = Path("data/sample-docs")
+#     docs = Path("data/sample-docs")
 
-    for file in docs.glob("*.txt"):
-        index_document(file, store)
+#     for file in docs.glob("*.txt"):
+#         index_document(file, store)
 
-    indexed = True
+#     indexed = True
 
 
 @router.post("/search")
@@ -40,7 +41,7 @@ def search(request: SearchRequest):
             detail="Query cannot be empty.",
         )
 
-    ensure_index()
+    # ensure_index()
 
     results = retrieve(request.query, store, k=3)
 
