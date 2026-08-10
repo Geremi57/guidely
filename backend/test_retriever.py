@@ -29,4 +29,7 @@ for query in queries:
     results = retrieve(query, store, k=3)
 
     for i, result in enumerate(results, start=1):
-        print(f"\n{i}. {result}")
+        print(f"\n{i}.")
+        print(f"File: {result['file']}")
+        print(f"Distance: {result['distance']}")
+        print(f"Text: {result['text']}")
