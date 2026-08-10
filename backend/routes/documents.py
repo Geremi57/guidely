@@ -2,30 +2,39 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
-router = APIRouter(prefix="/documents", tags=["Documents"])
+router = APIRouter()
 
-UPLOAD_DIR = Path("data/uploads")
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
-ALLOWED_EXTENSIONS = {".txt"}
+DATA_DIR = Path("data/sample-docs")
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-@router.post("/upload")
+@router.post("/documents/upload")
 async def upload_document(file: UploadFile = File(...)):
-    extension = Path(file.filename).suffix.lower()
-
-    if extension not in ALLOWED_EXTENSIONS:
+    if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported file type."
+            detail="Filename is required.",
         )
 
-    destination = UPLOAD_DIR / file.filename
+    if not file.filename.endswith(".txt"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only .txt files are currently supported.",
+        )
 
-    with destination.open("wb") as buffer:
-        buffer.write(await file.read())
+    file_path = DATA_DIR / file.filename
+
+    try:
+        contents = await file.read()
+        file_path.write_bytes(contents)
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to save document.",
+        ) from exc
 
     return {
         "message": "Document uploaded successfully.",
-        "filename": file.filename,
+        "file": file.filename,
     }
