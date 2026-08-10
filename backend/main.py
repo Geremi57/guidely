@@ -1,29 +1,26 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from routes.documents import router as documents_router
 from routes.search import router as search_router
-from routes.metrics import router as metrics_router
 
-app = FastAPI(
-    title="Guidely API",
-    version="1.0.0",
-    description="Internal Knowledge Assistant API"
+app = FastAPI(title="Guidely API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-app.include_router(documents_router)
-app.include_router(search_router)
-app.include_router(metrics_router)
+app.include_router(search_router, prefix="/api")
 
 
 @app.get("/")
-async def root():
-    return {
-        "message": "Welcome to Guidely API!"
-    }
+def root():
+    return {"message": "Guidely API is running"}
 
 
 @app.get("/health")
-async def health():
-    return {
-        "status": "healthy"
-    }
+def health():
+    return {"status": "healthy"}
