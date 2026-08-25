@@ -1,0 +1,43 @@
+Information Security Guide
+
+Protecting Company Information
+
+Employees are responsible for protecting company information and using company systems responsibly.
+
+Passwords and Authentication
+
+Never share your password with another person.
+
+Do not share authentication codes or approve login requests that you did not initiate.
+
+Use strong, unique passwords and follow the company's authentication requirements.
+
+Phishing and Suspicious Messages
+
+Be cautious when opening links or attachments in unexpected emails or messages.
+
+Never provide your password, authentication code, or other sensitive information in response to an unsolicited request.
+
+If you receive a suspicious message, report it to the IT or Security team through the designated security reporting channel.
+
+Lost or Stolen Devices
+
+Report lost or stolen company devices to the IT or Security team as soon as possible.
+
+Do not wait until the next business day if the device may contain sensitive company information.
+
+Security Incidents
+
+Examples of security incidents include phishing attacks, compromised accounts, unauthorized access, lost or stolen devices, accidental disclosure of confidential information, and suspicious activity involving company systems.
+
+Employees should report suspected security incidents as soon as possible.
+
+Do not attempt to investigate or resolve a serious security incident yourself if doing so could increase the risk to company systems or information.
+
+Remote Work Security
+
+When working remotely, employees must use company-approved devices, applications, and security controls.
+
+Avoid accessing confidential company information from public or untrusted computers.
+
+Employees should use secure network connections and follow all company security requirements when working outside the office.
