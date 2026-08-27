@@ -8,6 +8,7 @@ from services.embeddings_cache import (
     cache_document,
     get_cached_document,
 )
+from services.metrics import metrics
 
 from services.metrics import (
     record_cache_hit,
@@ -15,14 +16,6 @@ from services.metrics import (
 )
 
 def index_document(file_path: Path, store: FaissStore) -> int:
-    """
-    Parse, chunk, embed, and store a document.
-
-    Uses cached embeddings when the document has not changed.
-
-    Returns the number of chunks indexed.
-    """
-
     cached = get_cached_document(file_path)
 
     if cached:
@@ -37,6 +30,8 @@ def index_document(file_path: Path, store: FaissStore) -> int:
             }
 
             store.add(embedding, metadata)
+
+        metrics.record_cache_hit()
 
         print(f"Embedding cache hit: {file_path.name}")
 

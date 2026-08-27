@@ -6,9 +6,9 @@ from services.index_store import store
 from services.metrics import get_metrics
 
 
-router = APIRouter(prefix="/metrics", tags=["Metrics"])
+from services.metrics import metrics
 
-DATA_DIR = Path("data/sample-docs")
+router = APIRouter()
 
 
 @router.get("/")
