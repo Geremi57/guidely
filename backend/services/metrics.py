@@ -1,9 +1,8 @@
-import time
-from statistics import median
+from statistics import median, quantiles
 from typing import Dict
 
 
-_query_latencies = []
+_query_latencies: list[float] = []
 _queries_served = 0
 
 _errors: Dict[str, int] = {}
@@ -12,40 +11,42 @@ _cache_hits = 0
 _cache_misses = 0
 
 
-def record_query_latency(latency_ms: float):
+def record_query_latency(latency_ms: float) -> None:
     global _queries_served
 
     _queries_served += 1
     _query_latencies.append(latency_ms)
 
 
-def record_error(error_type: str):
+def record_error(error_type: str) -> None:
     _errors[error_type] = _errors.get(error_type, 0) + 1
 
 
-def record_cache_hit():
+def record_cache_hit() -> None:
     global _cache_hits
     _cache_hits += 1
 
 
-def record_cache_miss():
+def record_cache_miss() -> None:
     global _cache_misses
     _cache_misses += 1
 
 
-def get_metrics(documents: int, chunks: int):
-    if _query_latencies:
-        sorted_latencies = sorted(_query_latencies)
-
-        median_latency = median(sorted_latencies)
-
-        p95_index = int(len(sorted_latencies) * 0.95)
-        p95_index = min(p95_index, len(sorted_latencies) - 1)
-
-        p95_latency = sorted_latencies[p95_index]
-    else:
+def get_metrics(documents: int, chunks: int) -> dict:
+    if not _query_latencies:
         median_latency = 0
         p95_latency = 0
+    else:
+        median_latency = median(_query_latencies)
+
+        if len(_query_latencies) >= 2:
+            p95_latency = quantiles(
+                _query_latencies,
+                n=100,
+                method="inclusive",
+            )[94]
+        else:
+            p95_latency = _query_latencies[0]
 
     total_cache_requests = _cache_hits + _cache_misses
 
@@ -68,5 +69,5 @@ def get_metrics(documents: int, chunks: int):
             "misses": _cache_misses,
             "hit_rate": round(hit_rate, 3),
         },
-        "errors": _errors,
+        "errors": dict(_errors),
     }
