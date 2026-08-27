@@ -14,7 +14,7 @@ router = APIRouter(
 DATA_DIR = Path("data/sample-docs")
 
 
-@router.get("/")
+@router.get("")
 async def metrics():
     documents = len(list(DATA_DIR.glob("*.txt")))
     chunks = len(store.metadata)
