@@ -9,6 +9,10 @@ from services.embeddings_cache import (
     get_cached_document,
 )
 
+from services.metrics import (
+    record_cache_hit,
+    record_cache_miss,
+)
 
 def index_document(file_path: Path, store: FaissStore) -> int:
     """
@@ -22,6 +26,7 @@ def index_document(file_path: Path, store: FaissStore) -> int:
     cached = get_cached_document(file_path)
 
     if cached:
+        record_cache_hit()
         chunks = cached["chunks"]
         embeddings = cached["embeddings"]
 
@@ -36,7 +41,7 @@ def index_document(file_path: Path, store: FaissStore) -> int:
         print(f"Embedding cache hit: {file_path.name}")
 
         return len(chunks)
-
+    record_cache_miss()
     text = parse_document(file_path)
 
     chunks = chunk_text(text)
