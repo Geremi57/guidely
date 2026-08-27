@@ -6,6 +6,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes.search import router as search_router
 from routes.documents import router as documents_router
+from routes.metrics import router as metrics_router
+
+
 
 app = FastAPI(title="Guidely API")
 
@@ -20,7 +23,6 @@ app.add_middleware(
 app.include_router(metrics_router, prefix="/api")
 app.include_router(search_router, prefix="/api")
 app.include_router(documents_router, prefix="/api")
-app.include_router(metrics_router, prefix="/api")
 
 
 @app.get("/")

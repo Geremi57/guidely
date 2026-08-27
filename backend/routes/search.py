@@ -1,38 +1,21 @@
-from pathlib import Path
+import time
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from services.faiss_store import FaissStore
-from services.indexer import index_document
 from services.retriever import retrieve
 from services.llm import generate_answer
 from services.index_store import store
-from services.metrics import metrics
-import time
+from services.metrics import (
+    record_query_latency,
+    record_error,
+)
 
 router = APIRouter()
-
-# store = FaissStore()
-# indexed = False
 
 
 class SearchRequest(BaseModel):
     query: str
-
-
-# def ensure_index():
-#     global indexed
-
-#     if indexed:
-#         return
-
-#     docs = Path("data/sample-docs")
-
-#     for file in docs.glob("*.txt"):
-#         index_document(file, store)
-
-#     indexed = True
 
 
 @router.post("/search")
@@ -40,7 +23,7 @@ def search(request: SearchRequest):
     start = time.perf_counter()
 
     if not request.query.strip():
-        metrics.record_error("empty_query")
+        record_error("empty_query")
 
         raise HTTPException(
             status_code=400,
@@ -48,17 +31,24 @@ def search(request: SearchRequest):
         )
 
     try:
-        results = retrieve(request.query, store, k=3)
+        results = retrieve(
+            request.query,
+            store,
+            k=3,
+        )
 
         if not results:
-            metrics.record_error("no_results")
+            record_error("no_results")
 
             latency_ms = (time.perf_counter() - start) * 1000
-            metrics.record_query(latency_ms)
+            record_query_latency(latency_ms)
 
             return {
                 "query": request.query,
-                "answer": "I couldn't find information relevant to your question in the knowledge base.",
+                "answer": (
+                    "I couldn't find information relevant to "
+                    "your question in the knowledge base."
+                ),
                 "sources": [],
             }
 
@@ -68,7 +58,7 @@ def search(request: SearchRequest):
         )
 
         latency_ms = (time.perf_counter() - start) * 1000
-        metrics.record_query(latency_ms)
+        record_query_latency(latency_ms)
 
         return {
             "query": request.query,
@@ -76,6 +66,13 @@ def search(request: SearchRequest):
             "sources": response["sources"],
         }
 
-    except Exception:
-        metrics.record_error("search_failure")
+    except HTTPException:
         raise
+
+    except Exception as exc:
+        record_error("search_failure")
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Search failed: {exc}",
+        ) from exc

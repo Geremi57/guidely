@@ -8,7 +8,6 @@ from services.embeddings_cache import (
     cache_document,
     get_cached_document,
 )
-from services.metrics import metrics
 
 from services.metrics import (
     record_cache_hit,
@@ -31,7 +30,7 @@ def index_document(file_path: Path, store: FaissStore) -> int:
 
             store.add(embedding, metadata)
 
-        metrics.record_cache_hit()
+        record_cache_hit()
 
         print(f"Embedding cache hit: {file_path.name}")
 
