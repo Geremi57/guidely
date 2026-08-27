@@ -69,4 +69,8 @@ export function reindexDocuments() {
   return request("/api/documents/reindex", { method: "POST" });
 }
 
+export function getMetrics() {
+  return request("/api/metrics");
+}
+
 export { API_BASE_URL };
